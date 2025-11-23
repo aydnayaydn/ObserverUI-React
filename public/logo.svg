@@ -1,0 +1,11 @@
+<svg width="200" height="80" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- Observer text in blue -->
+  <text x="10" y="50" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#2B5F86">
+    Observer
+  </text>
+  
+  <!-- UI text in orange -->
+  <text x="150" y="50" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#F47F20">
+    UI
+  </text>
+</svg>
