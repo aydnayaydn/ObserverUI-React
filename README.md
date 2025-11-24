@@ -1,6 +1,6 @@
 # ObserverUI
 
-A modern, user-friendly React frontend application for network monitoring and management systems.
+A modern React frontend application for a production-ready boilerplate featuring role-based authentication, permission management, and Clean Architecture principles.
 
 ## 🚀 Quick Start
 
