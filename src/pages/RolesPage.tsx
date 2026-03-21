@@ -1,11 +1,35 @@
 import { useState, useEffect } from 'react'
-import { Row, Col, Card, Table, Button, Modal, Form, Alert, Badge } from 'react-bootstrap'
-import { PencilSquare, Trash, Plus, ShieldCheck } from 'react-bootstrap-icons'
 import { PermissionGuard } from '@/components/PermissionGuard'
 import { usePermission } from '@/hooks/usePermission'
 import { roleService } from '@/services/roleService'
 import { permissionService } from '@/services/permissionService'
 import type { Role, Permission, CreateRoleRequest, RoleWithPermissions } from '@/types'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Separator } from '@/components/ui/separator'
+import { Plus, Pencil, Trash2, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export const RolesPage: React.FC = () => {
   const { hasPermission } = usePermission()
@@ -136,182 +160,174 @@ export const RolesPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="text-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Yükleniyor...</span>
-        </div>
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
       </div>
     )
   }
 
   return (
     <PermissionGuard permission="view_roles">
-    <Card className="border-0 shadow-sm">
-      <Card.Body>
-        <Row className="mb-4 align-items-center">
-          <Col>
-            <h1 className="display-6 fw-bold">Roller</h1>
-            <p className="text-muted">Sistem rollerini ve yetkilerini yönetin</p>
-          </Col>
-        <Col xs="auto">
-          {hasPermission('create_role') && (
-          <Button variant="primary" onClick={handleCreate}>
-            <Plus size={20} className="me-2" />
-            Yeni Rol
-          </Button>
-          )}
-        </Col>
-      </Row>
-
-      {error && (
-        <Alert variant="danger" dismissible onClose={() => setError('')}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert variant="success" dismissible onClose={() => setSuccess('')}>
-          {success}
-        </Alert>
-      )}
-
-      <Card className="shadow-sm border-0" style={{ borderRadius: '12px' }}>
-        <Card.Body className="p-0">
-          <div className="table-responsive">
-            <Table hover className="mb-0 align-middle">
-              <thead>
-                <tr>
-                  <th className="fw-semibold">Rol Adı</th>
-                  <th className="fw-semibold">Açıklama</th>
-                  <th className="fw-semibold text-end">İşlemler</th>
-                </tr>
-              </thead>
-              <tbody>
-                {roles.map((role) => (
-                  <tr key={role.id}>
-                    <td className="align-middle">
-                      <Badge bg="primary" className="me-2">
-                        {role.name}
-                      </Badge>
-                    </td>
-                    <td className="align-middle">{role.description}</td>
-                    <td className="align-middle text-end">
-                      <Button
-                        variant="outline-primary"
-                        size="sm"
-                        className="me-2"
-                        onClick={() => handleEdit(role)}
-                      >
-                        <PencilSquare size={16} />
-                      </Button>
-                      <Button
-                        variant="outline-info"
-                        size="sm"
-                        className="me-2"
-                        onClick={() => handleManagePermissions(role)}
-                      >
-                        <ShieldCheck size={16} />
-                      </Button>
-                      <Button
-                        variant="outline-danger"
-                        size="sm"
-                        onClick={() => handleDelete(role.id)}
-                      >
-                        <Trash size={16} />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Roller</h1>
+            <p className="text-muted-foreground">Sistem rollerini ve yetkilerini yönetin</p>
           </div>
-        </Card.Body>
-      </Card>
-
-      {/* Create/Edit Modal */}
-      <Modal show={showModal} onHide={() => setShowModal(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>{editingRole ? 'Rol Düzenle' : 'Yeni Rol'}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleSubmit} autoComplete="off">
-          <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Rol Adı</Form.Label>
-              <Form.Control
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                autoComplete="off"
-                name="rolename"
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>Açıklama</Form.Label>
-              <Form.Control
-                type="text"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                required
-                autoComplete="off"
-                name="description"
-              />
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)}>
-              İptal
+          {hasPermission('create_role') && (
+            <Button onClick={handleCreate}>
+              <Plus className="mr-2 h-4 w-4" />
+              Yeni Rol
             </Button>
-            <Button variant="primary" type="submit">
-              {editingRole ? 'Güncelle' : 'Oluştur'}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+          )}
+        </div>
 
-      {/* Permissions Modal */}
-      <Modal
-        show={showPermissionsModal}
-        onHide={() => setShowPermissionsModal(false)}
-        size="lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>{selectedRole?.name} - İzin Yönetimi</Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-          {Object.entries(groupPermissionsByCategory()).map(([category, perms]) => (
-            <div key={category} className="mb-4">
-              <h5 className="text-primary mb-3">{category}</h5>
-              {perms.map((perm) => (
-                <Form.Check
-                  key={perm.id}
-                  type="checkbox"
-                  id={`perm-${perm.id}`}
-                  className="mb-3"
-                  checked={selectedPermissions.includes(perm.id)}
-                  onChange={() => togglePermission(perm.id)}
-                  label={
-                    <div>
-                      <strong>{perm.name}</strong> <Badge bg="secondary">{perm.code}</Badge>
-                      <div className="text-muted small">{perm.description}</div>
-                    </div>
-                  }
-                />
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {success && (
+          <Alert className="border-green-500/50 text-green-700 dark:text-green-400 [&>svg]:text-green-600">
+            <CheckCircle2 className="h-4 w-4" />
+            <AlertDescription>{success}</AlertDescription>
+          </Alert>
+        )}
+
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Rol Adı</TableHead>
+                  <TableHead>Açıklama</TableHead>
+                  <TableHead className="text-right">İşlemler</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {roles.map((role) => (
+                  <TableRow key={role.id}>
+                    <TableCell>
+                      <Badge>{role.name}</Badge>
+                    </TableCell>
+                    <TableCell>{role.description}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" size="icon" onClick={() => handleEdit(role)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="outline" size="icon" onClick={() => handleManagePermissions(role)}>
+                          <ShieldCheck className="h-4 w-4" />
+                        </Button>
+                        <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(role.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {/* Create/Edit Modal */}
+        <Dialog open={showModal} onOpenChange={setShowModal}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{editingRole ? 'Rol Düzenle' : 'Yeni Rol'}</DialogTitle>
+              <DialogDescription>
+                {editingRole ? 'Rol bilgilerini güncelleyin' : 'Yeni bir rol oluşturun'}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} autoComplete="off">
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="roleName">Rol Adı</Label>
+                  <Input
+                    id="roleName"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                    autoComplete="off"
+                    name="rolename"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="roleDesc">Açıklama</Label>
+                  <Input
+                    id="roleDesc"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    required
+                    autoComplete="off"
+                    name="description"
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>
+                  İptal
+                </Button>
+                <Button type="submit">
+                  {editingRole ? 'Güncelle' : 'Oluştur'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Permissions Modal */}
+        <Dialog open={showPermissionsModal} onOpenChange={setShowPermissionsModal}>
+          <DialogContent className="sm:max-w-2xl max-h-[85vh]">
+            <DialogHeader>
+              <DialogTitle>{selectedRole?.name} - İzin Yönetimi</DialogTitle>
+              <DialogDescription>
+                Bu role atanacak izinleri seçin
+              </DialogDescription>
+            </DialogHeader>
+            <div className="overflow-y-auto max-h-[50vh] pr-2 space-y-6 py-4">
+              {Object.entries(groupPermissionsByCategory()).map(([category, perms], idx) => (
+                <div key={category}>
+                  {idx > 0 && <Separator className="mb-4" />}
+                  <h4 className="text-sm font-semibold text-primary mb-3">{category}</h4>
+                  <div className="space-y-3">
+                    {perms.map((perm) => (
+                      <div key={perm.id} className="flex items-start space-x-3">
+                        <Checkbox
+                          id={`perm-${perm.id}`}
+                          checked={selectedPermissions.includes(perm.id)}
+                          onCheckedChange={() => togglePermission(perm.id)}
+                          className="mt-0.5"
+                        />
+                        <label htmlFor={`perm-${perm.id}`} className="cursor-pointer space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">{perm.name}</span>
+                            <Badge variant="outline" className="text-xs">{perm.code}</Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{perm.description}</p>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
-          ))}
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowPermissionsModal(false)}>
-            İptal
-          </Button>
-          <Button variant="primary" onClick={handleSavePermissions}>
-            Kaydet
-          </Button>
-        </Modal.Footer>
-      </Modal>
-      </Card.Body>
-    </Card>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowPermissionsModal(false)}>
+                İptal
+              </Button>
+              <Button onClick={handleSavePermissions}>
+                Kaydet
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </PermissionGuard>
   )
 }

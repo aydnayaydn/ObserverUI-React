@@ -1,105 +1,112 @@
-import { Card, Row, Col } from 'react-bootstrap'
-import { People, ShieldCheck, List, Activity } from 'react-bootstrap-icons'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 import { PermissionGuard } from '@/components/PermissionGuard'
+import { Users, ShieldCheck, LayoutList, Activity, TrendingUp, UserPlus, ShieldPlus, ListPlus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 export const DashboardPage: React.FC = () => {
+  const navigate = useNavigate()
+
   const stats = [
-    { title: 'Toplam Kullanıcı', value: '1,248', icon: People, color: 'primary', change: '+12%', gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
-    { title: 'Aktif Roller', value: '24', icon: ShieldCheck, color: 'success', change: '+3%', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' },
-    { title: 'Menü Öğeleri', value: '156', icon: List, color: 'info', change: '+8%', gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)' },
-    { title: 'Sistem Durumu', value: 'Aktif', icon: Activity, color: 'warning', change: '100%', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' },
+    { title: 'Toplam Kullanıcı', value: '1,248', icon: Users, change: '+12%', gradient: 'from-indigo-500 to-purple-600' },
+    { title: 'Aktif Roller', value: '24', icon: ShieldCheck, change: '+3%', gradient: 'from-emerald-500 to-green-600' },
+    { title: 'Menü Öğeleri', value: '156', icon: LayoutList, change: '+8%', gradient: 'from-cyan-500 to-teal-600' },
+    { title: 'Sistem Durumu', value: 'Aktif', icon: Activity, change: '100%', gradient: 'from-amber-500 to-orange-600' },
   ]
 
   return (
     <PermissionGuard permission="view_dashboard">
-    <Card className="border-0 shadow-sm">
-      <Card.Body>
-        <div className="mb-4">
-          <h1 className="display-5 fw-bold">Dashboard</h1>
-          <p className="text-muted">Sistem genel durumu ve istatistikler</p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-muted-foreground">Sistem genel durumu ve istatistikler</p>
         </div>
 
-        <Row className="g-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, index) => (
-            <Col key={index} xs={12} sm={6} lg={3}>
-              <Card className="h-100 border-0 overflow-hidden position-relative" style={{ background: stat.gradient }}>
-                <Card.Body className="text-white">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <p className="mb-1 small opacity-75">{stat.title}</p>
-                      <h2 className="mb-0 fw-bold display-6">{stat.value}</h2>
-                    </div>
-                    <div className="p-3 bg-white bg-opacity-25 rounded-3">
-                      <stat.icon size={28} />
-                    </div>
+            <Card key={index} className={`relative overflow-hidden border-0 bg-gradient-to-br ${stat.gradient} text-white shadow-lg`}>
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="text-sm font-medium text-white/80">{stat.title}</p>
+                    <h2 className="mt-1 text-3xl font-bold">{stat.value}</h2>
                   </div>
-                  <div className="d-flex align-items-center">
-                    <span className="badge bg-white bg-opacity-25 text-white me-2">
-                      {stat.change}
-                    </span>
-                    <small className="opacity-75">Son 30 gün</small>
+                  <div className="rounded-xl bg-white/20 p-3">
+                    <stat.icon className="h-6 w-6" />
                   </div>
-                </Card.Body>
-              </Card>
-            </Col>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center rounded-md bg-white/20 px-2 py-0.5 text-xs font-medium">
+                    <TrendingUp className="mr-1 h-3 w-3" />
+                    {stat.change}
+                  </span>
+                  <span className="text-xs text-white/70">Son 30 gün</span>
+                </div>
+              </CardContent>
+            </Card>
           ))}
-        </Row>
+        </div>
 
-        <Row className="mt-4 g-4">
-          <Col lg={8}>
-            <Card className="shadow-sm border-0" style={{ borderRadius: '12px' }}>
-              <Card.Header className="border-bottom py-3">
-                <h5 className="mb-0 fw-semibold">Son Aktiviteler</h5>
-              </Card.Header>
-              <Card.Body className="p-0">
-                <div className="list-group list-group-flush">
-                  {[1, 2, 3, 4, 5].map((item) => (
-                    <div key={item} className="list-group-item border-0 px-4 py-3">
-                      <div className="d-flex align-items-center">
-                        <div className="flex-shrink-0">
-                          <div className="bg-primary bg-opacity-10 rounded-circle p-3">
-                            <Activity size={18} className="text-primary" />
-                          </div>
-                        </div>
-                        <div className="flex-grow-1 ms-3">
-                          <h6 className="mb-1 fw-semibold">Yeni kullanıcı eklendi</h6>
-                          <p className="mb-0 text-muted small">Admin tarafından gerçekleştirildi</p>
-                        </div>
-                        <small className="text-muted">5 dk önce</small>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-lg">Son Aktiviteler</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              {[1, 2, 3, 4, 5].map((item, idx) => (
+                <div key={item}>
+                  <div className="flex items-center gap-4 px-6 py-4">
+                    <div className="shrink-0">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                        <Activity className="h-5 w-5 text-primary" />
                       </div>
                     </div>
-                  ))}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold">Yeni kullanıcı eklendi</p>
+                      <p className="text-xs text-muted-foreground">Admin tarafından gerçekleştirildi</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">5 dk önce</span>
+                  </div>
+                  {idx < 4 && <Separator />}
                 </div>
-              </Card.Body>
-            </Card>
-          </Col>
+              ))}
+            </CardContent>
+          </Card>
 
-          <Col lg={4}>
-            <Card className="shadow-sm border-0" style={{ borderRadius: '12px' }}>
-              <Card.Header className="border-bottom py-3">
-                <h5 className="mb-0 fw-semibold">Hızlı İşlemler</h5>
-              </Card.Header>
-              <Card.Body>
-                <div className="d-grid gap-3">
-                  <button className="btn btn-outline-primary text-start d-flex align-items-center">
-                    <People className="me-3" size={20} />
-                    <span>Yeni Kullanıcı Ekle</span>
-                  </button>
-                  <button className="btn btn-outline-success text-start d-flex align-items-center">
-                    <ShieldCheck className="me-3" size={20} />
-                    <span>Yeni Rol Oluştur</span>
-                  </button>
-                  <button className="btn btn-outline-info text-start d-flex align-items-center">
-                    <List className="me-3" size={20} />
-                    <span>Menü Düzenle</span>
-                  </button>
-                </div>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Card.Body>
-    </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Hızlı İşlemler</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                onClick={() => navigate('/users')}
+              >
+                <UserPlus className="h-5 w-5 text-primary" />
+                Yeni Kullanıcı Ekle
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                onClick={() => navigate('/roles')}
+              >
+                <ShieldPlus className="h-5 w-5 text-emerald-500" />
+                Yeni Rol Oluştur
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                onClick={() => navigate('/menus')}
+              >
+                <ListPlus className="h-5 w-5 text-cyan-500" />
+                Menü Düzenle
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </PermissionGuard>
   )
 }

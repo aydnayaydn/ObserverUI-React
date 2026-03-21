@@ -1,11 +1,34 @@
 import { useState, useEffect } from 'react'
-import { Row, Col, Card, Table, Button, Modal, Form, Badge, Alert } from 'react-bootstrap'
-import { PencilSquare, Trash, Plus } from 'react-bootstrap-icons'
 import { PermissionGuard } from '@/components/PermissionGuard'
 import { usePermission } from '@/hooks/usePermission'
 import { userService } from '@/services/userService'
 import { roleService } from '@/services/roleService'
 import type { User, Role, CreateUserRequest } from '@/types'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Plus, Pencil, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export const UsersPage: React.FC = () => {
   const { hasPermission } = usePermission()
@@ -103,170 +126,172 @@ export const UsersPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="text-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Yükleniyor...</span>
-        </div>
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
       </div>
     )
   }
 
   return (
     <PermissionGuard permission="view_users">
-      <Card className="border-0 shadow-sm">
-        <Card.Body>
-          <Row className="mb-4 align-items-center">
-            <Col>
-              <h1 className="display-6 fw-bold">Kullanıcılar</h1>
-              <p className="text-muted">Sistem kullanıcılarını yönetin</p>
-            </Col>
-          <Col xs="auto">
-            {hasPermission('create_user') && (
-              <Button variant="primary" onClick={handleCreate}>
-                <Plus size={20} className="me-2" />
-                Yeni Kullanıcı
-              </Button>
-            )}
-          </Col>
-        </Row>
-
-      {error && (
-        <Alert variant="danger" dismissible onClose={() => setError('')}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert variant="success" dismissible onClose={() => setSuccess('')}>
-          {success}
-        </Alert>
-      )}
-
-      <Card className="shadow-sm border-0" style={{ borderRadius: '12px' }}>
-        <Card.Body className="p-0">
-          <div className="table-responsive">
-            <Table hover className="mb-0 align-middle">
-              <thead>
-                <tr>
-                  <th className="fw-semibold">Kullanıcı Adı</th>
-                  <th className="fw-semibold">Email</th>
-                  <th className="fw-semibold">Roller</th>
-                  <th className="fw-semibold text-end">İşlemler</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr key={user.id}>
-                    <td className="align-middle">{user.userName}</td>
-                    <td className="align-middle">{user.email}</td>
-                    <td className="align-middle">
-                      {user.roleNames.map((role, idx) => (
-                        <Badge key={idx} bg="primary" className="me-1">
-                          {role}
-                        </Badge>
-                      ))}
-                    </td>
-                    <td className="align-middle text-end">
-                      {hasPermission('edit_user') && (
-                        <Button
-                          variant="outline-primary"
-                          size="sm"
-                          className="me-2"
-                          onClick={() => handleEdit(user)}
-                        >
-                          <PencilSquare size={16} />
-                        </Button>
-                      )}
-                      {hasPermission('delete_user') && (
-                        <Button
-                          variant="outline-danger"
-                          size="sm"
-                          onClick={() => handleDelete(user.id)}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Kullanıcılar</h1>
+            <p className="text-muted-foreground">Sistem kullanıcılarını yönetin</p>
           </div>
-        </Card.Body>
-      </Card>
+          {hasPermission('create_user') && (
+            <Button onClick={handleCreate}>
+              <Plus className="mr-2 h-4 w-4" />
+              Yeni Kullanıcı
+            </Button>
+          )}
+        </div>
 
-      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>{editingUser ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı'}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleSubmit} autoComplete="off">
-          <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Kullanıcı Adı</Form.Label>
-              <Form.Control
-                type="text"
-                value={formData.userName}
-                onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
-                required
-                autoComplete="off"
-                name="username"
-              />
-            </Form.Group>
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {success && (
+          <Alert className="border-green-500/50 text-green-700 dark:text-green-400 [&>svg]:text-green-600">
+            <CheckCircle2 className="h-4 w-4" />
+            <AlertDescription>{success}</AlertDescription>
+          </Alert>
+        )}
 
-            <Form.Group className="mb-3">
-              <Form.Label>Email</Form.Label>
-              <Form.Control
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-                autoComplete="off"
-                name="email"
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>
-                {editingUser ? 'Yeni Şifre (boş bırakabilirsiniz)' : 'Şifre'}
-              </Form.Label>
-              <Form.Control
-                type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required={!editingUser}
-                autoComplete="new-password"
-                name="new-password"
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">Roller</Form.Label>
-              <div className="border rounded p-3">
-                {roles.map((role) => (
-                  <Form.Check
-                    key={role.id}
-                    type="checkbox"
-                    id={`role-${role.id}`}
-                    label={`${role.name} - ${role.description}`}
-                    checked={formData.roleIds.includes(role.id)}
-                    onChange={() => toggleRole(role.id)}
-                    className="mb-2"
-                  />
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kullanıcı Adı</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Roller</TableHead>
+                  <TableHead className="text-right">İşlemler</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell className="font-medium">{user.userName}</TableCell>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {user.roleNames.map((role, idx) => (
+                          <Badge key={idx} variant="secondary">
+                            {role}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        {hasPermission('edit_user') && (
+                          <Button variant="outline" size="icon" onClick={() => handleEdit(user)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {hasPermission('delete_user') && (
+                          <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(user.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
                 ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Dialog open={showModal} onOpenChange={setShowModal}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{editingUser ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı'}</DialogTitle>
+              <DialogDescription>
+                {editingUser ? 'Kullanıcı bilgilerini güncelleyin' : 'Yeni bir kullanıcı oluşturun'}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} autoComplete="off">
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="userName">Kullanıcı Adı</Label>
+                  <Input
+                    id="userName"
+                    value={formData.userName}
+                    onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
+                    required
+                    autoComplete="off"
+                    name="username"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                    autoComplete="off"
+                    name="email"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">
+                    {editingUser ? 'Yeni Şifre (boş bırakabilirsiniz)' : 'Şifre'}
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    required={!editingUser}
+                    autoComplete="new-password"
+                    name="new-password"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="font-semibold">Roller</Label>
+                  <div className="rounded-lg border p-3 space-y-3">
+                    {roles.map((role) => (
+                      <div key={role.id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`role-${role.id}`}
+                          checked={formData.roleIds.includes(role.id)}
+                          onCheckedChange={() => toggleRole(role.id)}
+                        />
+                        <label
+                          htmlFor={`role-${role.id}`}
+                          className="text-sm font-medium leading-none cursor-pointer"
+                        >
+                          {role.name} - {role.description}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)}>
-              İptal
-            </Button>
-            <Button variant="primary" type="submit">
-              {editingUser ? 'Güncelle' : 'Oluştur'}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
-      </Card.Body>
-    </Card>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>
+                  İptal
+                </Button>
+                <Button type="submit">
+                  {editingUser ? 'Güncelle' : 'Oluştur'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
     </PermissionGuard>
   )
 }
