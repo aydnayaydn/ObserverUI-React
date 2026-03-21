@@ -1,5 +1,6 @@
 import React from 'react'
-import { Alert } from 'react-bootstrap'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { ShieldAlert } from 'lucide-react'
 import { usePermission } from '@/hooks/usePermission'
 
 interface PermissionGuardProps {
@@ -25,9 +26,10 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({
 
   if (!hasAccess) {
     return fallback ? <>{fallback}</> : (
-      <Alert variant="danger" className="m-4">
-        <Alert.Heading>Yetkisiz Erişim</Alert.Heading>
-        <p>Bu sayfaya erişim yetkiniz bulunmamaktadır.</p>
+      <Alert variant="destructive" className="m-4">
+        <ShieldAlert className="h-4 w-4" />
+        <AlertTitle>Yetkisiz Erişim</AlertTitle>
+        <AlertDescription>Bu sayfaya erişim yetkiniz bulunmamaktadır.</AlertDescription>
       </Alert>
     )
   }

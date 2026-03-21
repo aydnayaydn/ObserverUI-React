@@ -1,10 +1,61 @@
 import { useState, useEffect } from 'react'
-import { Row, Col, Card, Table, Button, Modal, Form, Badge, Alert } from 'react-bootstrap'
-import { PencilSquare, Trash, Plus } from 'react-bootstrap-icons'
 import { PermissionGuard } from '@/components/PermissionGuard'
 import { usePermission } from '@/hooks/usePermission'
 import { menuService } from '@/services/menuService'
 import type { Menu, CreateMenuRequest } from '@/types'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Plus, Pencil, Trash2, AlertCircle, CheckCircle2,
+  LayoutDashboard, Users, Shield, Menu as MenuIcon2, Settings,
+  Home, FileText, BarChart2, Bell, Lock, Star, Folder,
+  type LucideIcon,
+} from 'lucide-react'
+
+const iconMap: Record<string, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  people: Users,
+  users: Users,
+  shield: Shield,
+  menu: MenuIcon2,
+  settings: Settings,
+  home: Home,
+  file: FileText,
+  chart: BarChart2,
+  bell: Bell,
+  lock: Lock,
+  star: Star,
+  folder: Folder,
+}
+
+function MenuIcon({ name }: { name?: string }) {
+  if (!name) return null
+  const Icon = iconMap[name.toLowerCase()]
+  if (!Icon) return <span className="mr-2 text-xs text-muted-foreground">{name}</span>
+  return <Icon className="mr-2 h-4 w-4 text-muted-foreground shrink-0" />
+}
 
 export const MenusPage: React.FC = () => {
   const { hasPermission } = usePermission()
@@ -102,38 +153,33 @@ export const MenusPage: React.FC = () => {
     
     menuItems.forEach((menu) => {
       elements.push(
-        <tr key={menu.id} className={level > 0 ? 'table-secondary' : ''}>
-          <td className="align-middle" style={{ paddingLeft: `${level * 2 + 1}rem` }}>
-            {menu.icon && <span className="me-2">{menu.icon}</span>}
-            {menu.name}
-          </td>
-          <td className="align-middle">
-            <code className="small">{menu.path}</code>
-          </td>
-          <td className="align-middle text-center">{menu.order}</td>
-          <td className="align-middle text-center">
-            <Badge bg={menu.isActive ? 'success' : 'secondary'}>
+        <TableRow key={menu.id} className={level > 0 ? 'bg-muted/30' : ''}>
+          <TableCell style={{ paddingLeft: `${level * 2 + 1}rem` }}>
+            <div className="flex items-center">
+              <MenuIcon name={menu.icon} />
+              <span className="font-medium">{menu.name}</span>
+            </div>
+          </TableCell>
+          <TableCell>
+            <code className="text-xs rounded bg-muted px-1.5 py-0.5">{menu.path}</code>
+          </TableCell>
+          <TableCell className="text-center">{menu.order}</TableCell>
+          <TableCell className="text-center">
+            <Badge variant={menu.isActive ? 'default' : 'secondary'}>
               {menu.isActive ? 'Aktif' : 'Pasif'}
             </Badge>
-          </td>
-          <td className="align-middle text-end">
-            <Button
-              variant="outline-primary"
-              size="sm"
-              className="me-2"
-              onClick={() => handleEdit(menu)}
-            >
-              <PencilSquare size={16} />
-            </Button>
-            <Button
-              variant="outline-danger"
-              size="sm"
-              onClick={() => handleDelete(menu.id)}
-            >
-              <Trash size={16} />
-            </Button>
-          </td>
-        </tr>
+          </TableCell>
+          <TableCell className="text-right">
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="icon" onClick={() => handleEdit(menu)}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(menu.id)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </TableCell>
+        </TableRow>
       )
       
       if (menu.children && menu.children.length > 0) {
@@ -157,167 +203,166 @@ export const MenusPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="text-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Yükleniyor...</span>
-        </div>
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
       </div>
     )
   }
 
   return (
     <PermissionGuard permission="view_menus">
-    <Card className="border-0 shadow-sm">
-      <Card.Body>
-        <Row className="mb-4 align-items-center">
-          <Col>
-            <h1 className="display-6 fw-bold">Menüler</h1>
-            <p className="text-muted">Sistem menülerini hiyerarşik olarak yönetin</p>
-          </Col>
-        <Col xs="auto">
-          {hasPermission('create_menu') && (
-          <Button variant="primary" onClick={handleCreate}>
-            <Plus size={20} className="me-2" />
-            Yeni Menü
-          </Button>
-          )}
-        </Col>
-      </Row>
-
-      {error && (
-        <Alert variant="danger" dismissible onClose={() => setError('')}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert variant="success" dismissible onClose={() => setSuccess('')}>
-          {success}
-        </Alert>
-      )}
-
-      <Card className="shadow-sm border-0" style={{ borderRadius: '12px' }}>
-        <Card.Body className="p-0">
-          <div className="table-responsive">
-            <Table hover className="mb-0 align-middle">
-              <thead>
-                <tr>
-                  <th className="fw-semibold">Menü Adı</th>
-                  <th className="fw-semibold">Yol</th>
-                  <th className="fw-semibold text-center">Sıra</th>
-                  <th className="fw-semibold text-center">Durum</th>
-                  <th className="fw-semibold text-end">İşlemler</th>
-                </tr>
-              </thead>
-              <tbody>{renderMenuTree(menus)}</tbody>
-            </Table>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Menüler</h1>
+            <p className="text-muted-foreground">Sistem menülerini hiyerarşik olarak yönetin</p>
           </div>
-        </Card.Body>
-      </Card>
-
-      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>{editingMenu ? 'Menü Düzenle' : 'Yeni Menü'}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleSubmit} autoComplete="off">
-          <Modal.Body>
-            <Row>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Menü Adı</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                    autoComplete="off"
-                    name="menuname"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Yol</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={formData.path}
-                    onChange={(e) => setFormData({ ...formData, path: e.target.value })}
-                    required
-                    autoComplete="off"
-                    name="menupath"
-                    placeholder="/dashboard"
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>İkon (Emoji)</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={formData.icon}
-                    onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                    autoComplete="off"
-                    name="menuicon"
-                    placeholder="🏠"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Sıra</Form.Label>
-                  <Form.Control
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                    required
-                    autoComplete="off"
-                    name="menuorder"
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-
-            <Form.Group className="mb-3">
-              <Form.Label>Üst Menü</Form.Label>
-              <Form.Select
-                value={formData.parentId || ''}
-                onChange={(e) =>
-                  setFormData({ ...formData, parentId: e.target.value || undefined })
-                }
-              >
-                <option value="">Ana Menü</option>
-                {flattenMenus(menus).map((menu) => (
-                  <option key={menu.id} value={menu.id}>
-                    {menu.name}
-                  </option>
-                ))}
-              </Form.Select>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Check
-                type="checkbox"
-                id="isActive"
-                label="Aktif"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-              />
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)}>
-              İptal
+          {hasPermission('create_menu') && (
+            <Button onClick={handleCreate}>
+              <Plus className="mr-2 h-4 w-4" />
+              Yeni Menü
             </Button>
-            <Button variant="primary" type="submit">
-              {editingMenu ? 'Güncelle' : 'Oluştur'}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
-      </Card.Body>
-    </Card>
+          )}
+        </div>
+
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {success && (
+          <Alert className="border-green-500/50 text-green-700 dark:text-green-400 [&>svg]:text-green-600">
+            <CheckCircle2 className="h-4 w-4" />
+            <AlertDescription>{success}</AlertDescription>
+          </Alert>
+        )}
+
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Menü Adı</TableHead>
+                  <TableHead>Yol</TableHead>
+                  <TableHead className="text-center">Sıra</TableHead>
+                  <TableHead className="text-center">Durum</TableHead>
+                  <TableHead className="text-right">İşlemler</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>{renderMenuTree(menus)}</TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Dialog open={showModal} onOpenChange={setShowModal}>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>{editingMenu ? 'Menü Düzenle' : 'Yeni Menü'}</DialogTitle>
+              <DialogDescription>
+                {editingMenu ? 'Menü bilgilerini güncelleyin' : 'Yeni bir menü oluşturun'}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} autoComplete="off">
+              <div className="space-y-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="menuName">Menü Adı</Label>
+                    <Input
+                      id="menuName"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                      autoComplete="off"
+                      name="menuname"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="menuPath">Yol</Label>
+                    <Input
+                      id="menuPath"
+                      value={formData.path}
+                      onChange={(e) => setFormData({ ...formData, path: e.target.value })}
+                      required
+                      autoComplete="off"
+                      name="menupath"
+                      placeholder="/dashboard"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="menuIcon">İkon (Emoji)</Label>
+                    <Input
+                      id="menuIcon"
+                      value={formData.icon}
+                      onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                      autoComplete="off"
+                      name="menuicon"
+                      placeholder="🏠"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="menuOrder">Sıra</Label>
+                    <Input
+                      id="menuOrder"
+                      type="number"
+                      value={formData.order}
+                      onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
+                      required
+                      autoComplete="off"
+                      name="menuorder"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="parentMenu">Üst Menü</Label>
+                  <select
+                    id="parentMenu"
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    value={formData.parentId || ''}
+                    onChange={(e) =>
+                      setFormData({ ...formData, parentId: e.target.value || undefined })
+                    }
+                  >
+                    <option value="">Ana Menü</option>
+                    {flattenMenus(menus).map((menu) => (
+                      <option key={menu.id} value={menu.id}>
+                        {menu.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="isActive"
+                    checked={formData.isActive}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, isActive: checked === true })
+                    }
+                  />
+                  <label htmlFor="isActive" className="text-sm font-medium cursor-pointer">
+                    Aktif
+                  </label>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>
+                  İptal
+                </Button>
+                <Button type="submit">
+                  {editingMenu ? 'Güncelle' : 'Oluştur'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
     </PermissionGuard>
   )
 }
